@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sales & Revenue Analysis Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f3f6fb;color:#172033}
+header{background:#142b52;color:white;padding:24px 5%;}header h1{margin:0 0 7px;font-size:clamp(22px,4vw,32px)}header p{margin:0;color:#d7e4ff}
+main{max-width:1200px;margin:25px auto;padding:0 18px}
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;background:white;padding:16px;border-radius:12px;box-shadow:0 3px 14px #182b4a12}
+select,input,button{padding:10px 12px;border:1px solid #ccd5e3;border-radius:8px;background:white;font-size:14px}
+button{background:#2563eb;color:white;border:0;cursor:pointer}button:hover{background:#1d4ed8}
+.note{font-size:13px;color:#64748b;margin:12px 2px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:15px;margin:18px 0}
+.card,.panel{background:white;border-radius:12px;padding:18px;box-shadow:0 3px 14px #182b4a12}
+.card span{font-size:13px;color:#64748b}.card strong{display:block;font-size:25px;margin-top:9px;color:#142b52}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px}
+.panel h2{font-size:17px;margin:0 0 15px}.chartbox{height:280px;position:relative}
+footer{text-align:center;color:#64748b;padding:25px;font-size:13px}
+</style>
+</head>
+<body>
+<header><h1>Sales & Revenue Analysis Dashboard</h1><p>Interactive overview of sales performance and revenue trends</p></header>
+<main>
+<section class="toolbar">
+<label>Region: <select id="region"><option value="All">All Regions</option></select></label>
+<label>Category: <select id="category"><option value="All">All Categories</option></select></label>
+<label>Month: <select id="month"><option value="All">All Months</option></select></label>
+<label>Import CSV: <input type="file" id="file" accept=".csv"></label>
+<button id="reset">Reset Filters</button>
+</section>
+<p class="note">Sample dataset is included. Use “Import CSV” to load another CSV with columns: OrderID, Date, Product, Category, Region, Quantity, UnitPrice.</p>
+<section class="cards">
+<div class="card"><span>Total Revenue</span><strong id="revenue">₹0</strong></div>
+<div class="card"><span>Total Orders</span><strong id="orders">0</strong></div>
+<div class="card"><span>Units Sold</span><strong id="units">0</strong></div>
+<div class="card"><span>Average Order Value</span><strong id="average">₹0</strong></div>
+</section>
+<section class="charts">
+<div class="panel"><h2>Monthly Revenue Trend</h2><div class="chartbox"><canvas id="monthlyChart"></canvas></div></div>
+<div class="panel"><h2>Revenue by Category</h2><div class="chartbox"><canvas id="categoryChart"></canvas></div></div>
+<div class="panel"><h2>Top 5 Products by Revenue</h2><div class="chartbox"><canvas id="productChart"></canvas></div></div>
+<div class="panel"><h2>Revenue by Region</h2><div class="chartbox"><canvas id="regionChart"></canvas></div></div>
+</section>
+</main>
+<footer>Sales & Revenue Analysis Dashboard | Academic Internship Project</footer>
+<script>
+const sample = [
+["ORD001","2026-01-05","Laptop","Electronics","North",2,55000],["ORD002","2026-01-08","Headphones","Accessories","South",5,1800],
+["ORD003","2026-01-12","Office Chair","Furniture","East",3,6500],["ORD004","2026-02-03","Smartphone","Electronics","West",4,22000],
+["ORD005","2026-02-14","Keyboard","Accessories","North",8,1200],["ORD006","2026-02-20","Desk","Furniture","South",2,9000],
+["ORD007","2026-03-02","Laptop","Electronics","East",1,55000],["ORD008","2026-03-11","Mouse","Accessories","West",10,650],
+["ORD009","2026-03-18","Office Chair","Furniture","North",4,6500],["ORD010","2026-04-04","Smartphone","Electronics","South",3,22000],
+["ORD011","2026-04-15","Headphones","Accessories","East",7,1800],["ORD012","2026-04-25","Desk","Furniture","West",2,9000],
+["ORD013","2026-05-06","Laptop","Electronics","North",2,55000],["ORD014","2026-05-17","Keyboard","Accessories","South",6,1200],
+["ORD015","2026-05-23","Office Chair","Furniture","East",2,6500],["ORD016","2026-06-01","Smartphone","Electronics","West",5,22000],
+["ORD017","2026-06-13","Mouse","Accessories","North",12,650],["ORD018","2026-06-22","Desk","Furniture","South",3,9000],
+["ORD019","2026-07-07","Headphones","Accessories","West",9,1800],["ORD020","2026-07-19","Laptop","Electronics","East",1,55000]
+];
+let data = sample.map(r=>({id:r[0],date:r[1],product:r[2],category:r[3],region:r[4],qty:+r[5],price:+r[6]}));
+let charts = {};
+const monthName = d => new Date(d+"T00:00:00").toLocaleString("en",{month:"short",year:"numeric"});
+const money = n => "₹"+Math.round(n).toLocaleString("en-IN");
+function fillSelect(id, values){const el=document.getElementById(id);const first=el.options[0];el.innerHTML="";el.appendChild(first);[...new Set(values)].sort().forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;el.appendChild(o)});}
+function setupFilters(){fillSelect("region",data.map(x=>x.region));fillSelect("category",data.map(x=>x.category));fillSelect("month",data.map(x=>monthName(x.date)));["region","category","month"].forEach(id=>document.getElementById(id).addEventListener("change",render));}
+function groupSum(items,key){const out={};items.forEach(x=>out[key(x)]=(out[key(x)]||0)+x.qty*x.price);return out;}
+function draw(id,type,labels,values,label){if(charts[id])charts[id].destroy();charts[id]=new Chart(document.getElementById(id),{type,data:{labels,datasets:[{label,data:values,borderWidth:2,backgroundColor:["#2563eb","#16a34a","#f59e0b","#8b5cf6","#ec4899"],borderColor:"#2563eb",tension:.3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:type==="doughnut"}}}});}
+function render(){
+const r=document.getElementById("region").value,c=document.getElementById("category").value,m=document.getElementById("month").value;
+const filtered=data.filter(x=>(r==="All"||x.region===r)&&(c==="All"||x.category===c)&&(m==="All"||monthName(x.date)===m));
+const revenue=filtered.reduce((s,x)=>s+x.qty*x.price,0),units=filtered.reduce((s,x)=>s+x.qty,0);
+document.getElementById("revenue").textContent=money(revenue);document.getElementById("orders").textContent=filtered.length.toLocaleString("en-IN");
+document.getElementById("units").textContent=units.toLocaleString("en-IN");document.getElementById("average").textContent=money(filtered.length?revenue/filtered.length:0);
+const monthly=groupSum(filtered,x=>monthName(x.date));draw("monthlyChart","line",Object.keys(monthly),Object.values(monthly),"Revenue");
+const cats=groupSum(filtered,x=>x.category);draw("categoryChart","doughnut",Object.keys(cats),Object.values(cats),"Revenue");
+const products=groupSum(filtered,x=>x.product);const top=Object.entries(products).sort((a,b)=>b[1]-a[1]).slice(0,5);draw("productChart","bar",top.map(x=>x[0]),top.map(x=>x[1]),"Revenue");
+const regions=groupSum(filtered,x=>x.region);draw("regionChart","bar",Object.keys(regions),Object.values(regions),"Revenue");
+}
+function parseCSV(text){const lines=text.trim().split(/\r?\n/);const head=lines.shift().split(",").map(x=>x.trim().toLowerCase());const idx=k=>head.indexOf(k.toLowerCase());const needed=["orderid","date","product","category","region","quantity","unitprice"];if(needed.some(k=>idx(k)<0))throw Error("CSV headers do not match the required columns.");return lines.map(line=>{const a=line.split(",").map(x=>x.trim());return{id:a[idx("orderid")],date:a[idx("date")],product:a[idx("product")],category:a[idx("category")],region:a[idx("region")],qty:Number(a[idx("quantity")]),price:Number(a[idx("unitprice")])}}).filter(x=>x.date&&Number.isFinite(x.qty)&&Number.isFinite(x.price));}
+document.getElementById("file").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const reader=new FileReader();reader.onload=()=>{try{data=parseCSV(reader.result);setupFilters();render();alert("CSV imported successfully.");}catch(err){alert(err.message);}};reader.readAsText(f);});
+document.getElementById("reset").addEventListener("click",()=>{["region","category","month"].forEach(id=>document.getElementById(id).value="All");render();});
+setupFilters();render();
+</script>
+</body></html>
