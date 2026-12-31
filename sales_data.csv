@@ -1,0 +1,21 @@
+OrderID,Date,Product,Category,Region,Quantity,UnitPrice
+ORD001,2026-01-05,Laptop,Electronics,North,2,55000
+ORD002,2026-01-08,Headphones,Accessories,South,5,1800
+ORD003,2026-01-12,Office Chair,Furniture,East,3,6500
+ORD004,2026-02-03,Smartphone,Electronics,West,4,22000
+ORD005,2026-02-14,Keyboard,Accessories,North,8,1200
+ORD006,2026-02-20,Desk,Furniture,South,2,9000
+ORD007,2026-03-02,Laptop,Electronics,East,1,55000
+ORD008,2026-03-11,Mouse,Accessories,West,10,650
+ORD009,2026-03-18,Office Chair,Furniture,North,4,6500
+ORD010,2026-04-04,Smartphone,Electronics,South,3,22000
+ORD011,2026-04-15,Headphones,Accessories,East,7,1800
+ORD012,2026-04-25,Desk,Furniture,West,2,9000
+ORD013,2026-05-06,Laptop,Electronics,North,2,55000
+ORD014,2026-05-17,Keyboard,Accessories,South,6,1200
+ORD015,2026-05-23,Office Chair,Furniture,East,2,6500
+ORD016,2026-06-01,Smartphone,Electronics,West,5,22000
+ORD017,2026-06-13,Mouse,Accessories,North,12,650
+ORD018,2026-06-22,Desk,Furniture,South,3,9000
+ORD019,2026-07-07,Headphones,Accessories,West,9,1800
+ORD020,2026-07-19,Laptop,Electronics,East,1,55000
